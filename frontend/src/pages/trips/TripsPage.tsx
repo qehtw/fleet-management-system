@@ -3,6 +3,7 @@ import { api } from '../../api/client';
 import { Driver, Trip, TripStatus, Vehicle } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
+import { Pagination, usePaged } from '../../components/Pagination';
 import { Badge, Card, Empty, ErrorBox, Loader, PageHeader, Tabs } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { fmtDateTime, fmtKm } from '../../utils/format';
@@ -29,6 +30,7 @@ export function TripsPage() {
   });
   const { data: vehicles } = useApi<Vehicle[]>(staff ? '/vehicles' : null);
   const { data: drivers } = useApi<Driver[]>(staff ? '/drivers' : null);
+  const paged = usePaged(data, 25);
   const [creating, setCreating] = useState(false);
   const [completing, setCompleting] = useState<Trip | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export function TripsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((t) => (
+                {paged.slice.map((t) => (
                   <tr key={t._id}>
                     <td>
                       <div className="cell-main">{fmtDateTime(t.departureAt)}</div>
@@ -169,6 +171,7 @@ export function TripsPage() {
                 ))}
               </tbody>
             </table>
+            <Pagination {...paged} />
           </div>
         )}
       </Card>

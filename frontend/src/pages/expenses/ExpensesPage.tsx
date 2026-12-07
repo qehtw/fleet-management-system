@@ -3,6 +3,7 @@ import { api } from '../../api/client';
 import { Expense, ExpenseCategory, ExpenseSummary, Ref, Trip, Vehicle } from '../../api/types';
 import { useAuth } from '../../auth/AuthContext';
 import { Icon } from '../../components/Icon';
+import { Pagination, usePaged } from '../../components/Pagination';
 import { Badge, Card, Empty, ErrorBox, Loader, PageHeader } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { fmtDate, fmtMoney, fmtNumber } from '../../utils/format';
@@ -23,6 +24,7 @@ export function ExpensesPage() {
   const summary = useApi<ExpenseSummary>(staff ? '/expenses/summary' : null, query);
   const { data: vehicles } = useApi<Vehicle[]>(staff ? '/vehicles' : null);
   const { data: myTrips } = useApi<Trip[]>(staff ? null : '/trips');
+  const paged = usePaged(data, 25);
   const [creating, setCreating] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -127,7 +129,7 @@ export function ExpensesPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((e) => (
+                {paged.slice.map((e) => (
                   <tr key={e._id}>
                     <td>{fmtDate(e.date)}</td>
                     <td>
@@ -159,6 +161,7 @@ export function ExpensesPage() {
                 ))}
               </tbody>
             </table>
+            <Pagination {...paged} />
           </div>
         )}
       </Card>
