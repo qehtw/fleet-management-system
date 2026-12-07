@@ -1,0 +1,44 @@
+flowchart LR
+  admin["«actor»<br/><b>Адміністратор</b>"]:::actor
+  manager["«actor»<br/><b>Диспетчер</b>"]:::actor
+  admin -. "успадковує права" .-> manager
+
+  subgraph SYS["Інформаційна система управління автопарком"]
+    direction TB
+    uc_login(["Увійти в систему"])
+    uc_dash(["Переглянути дашборд"])
+    uc_notif(["Переглядати сповіщення"])
+    uc_run(["Розпочати / завершити поїздку"])
+    uc_fuel(["Додати чек за пальне"])
+    uc_vehicles(["Реєструвати й редагувати авто"])
+    uc_status(["Змінювати стан авто"])
+    uc_drivers(["Вести картки водіїв<br/>(посвідчення, стаж, медогляд)"])
+    uc_trip(["Планувати поїздку"])
+    uc_check(["Перевірити допуск водія й авто"])
+    uc_mileage(["Оновити пробіг"])
+    uc_mplan(["Планувати ТО за прогнозом"])
+    uc_mdo(["Виконати ТО / ремонт"])
+    uc_exp(["Реєструвати витрати"])
+    uc_reports(["Формувати звіти й експортувати CSV"])
+    uc_users(["Керувати користувачами й ролями"])
+    uc_settings(["Змінювати налаштування системи"])
+    uc_scan(["Перевірити строки документів і ТО"])
+  end
+
+  driver["«actor»<br/><b>Водій</b>"]:::actor
+  timer["«actor»<br/><b>Планувальник</b><br/>(таймер сервера)"]:::actor
+
+  manager --- uc_login & uc_dash & uc_notif & uc_run & uc_vehicles & uc_status & uc_drivers & uc_trip & uc_mplan & uc_mdo & uc_exp & uc_reports
+  admin --- uc_users & uc_settings
+  uc_login & uc_dash & uc_notif & uc_run & uc_fuel --- driver
+  uc_scan --- timer
+
+  uc_trip -. "«include»" .-> uc_check
+  uc_run -. "«include»" .-> uc_check
+  uc_run -. "«include»" .-> uc_mileage
+  uc_mdo -. "«include»" .-> uc_mileage
+  uc_fuel -. "«extend»" .-> uc_exp
+
+  classDef actor fill:#ffffff,stroke:#1f2937,stroke-width:1.5px,color:#111827
+  classDef default fill:#eef4ff,stroke:#257de0,stroke-width:1.2px,color:#0f172a
+  style SYS fill:#f8fafc,stroke:#94a3b8,stroke-width:1.5px,color:#334155

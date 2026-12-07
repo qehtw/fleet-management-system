@@ -1,0 +1,293 @@
+classDiagram
+  direction TB
+
+  class AppConfig {
+    -instance$ AppConfig
+    +port number
+    +mongoUri string
+    +jwtSecret string
+    +expiryWarningDays number
+    +maintenanceSoonKm number
+    -AppConfig()
+    +getInstance()$ AppConfig
+    +runtimeSettings() RuntimeSettings
+    +applyRuntimeSettings(patch) void
+  }
+  class SettingsService {
+    +onModuleInit()
+    +get() Settings
+    +update(patch) Settings
+  }
+  SettingsService ..> AppConfig : applyRuntimeSettings()
+
+  class VehicleCreator {
+    <<abstract>>
+    #createProfile()* VehicleTypeProfile
+    +create(input) VehicleBlueprint
+  }
+  class CarCreator
+  class VanCreator
+  class TruckCreator
+  class BusCreator
+  class VehicleFactory {
+    -creators Map~VehicleType, VehicleCreator~
+    +creatorFor(type) VehicleCreator
+    +create(type, input) VehicleBlueprint
+    +profiles() VehicleTypeProfile[]
+  }
+  VehicleCreator <|-- CarCreator
+  VehicleCreator <|-- VanCreator
+  VehicleCreator <|-- TruckCreator
+  VehicleCreator <|-- BusCreator
+  VehicleFactory o-- VehicleCreator
+
+  class VehicleState {
+    <<abstract>>
+    +status VehicleStatus
+    +canAcceptTrip() boolean
+    +startTrip() VehicleState
+    +finishTrip() VehicleState
+    +startMaintenance() VehicleState
+    +finishMaintenance() VehicleState
+    +decommission() VehicleState
+    +recommission() VehicleState
+  }
+  class AvailableState
+  class InUseState
+  class MaintenanceState
+  class DecommissionedState
+  class VehicleStateMachine {
+    -state VehicleState
+    +startTrip() this
+    +finishTrip() this
+    +transitionTo(target) this
+    +allowedTransitions() VehicleStatus[]
+  }
+  VehicleState <|-- AvailableState
+  VehicleState <|-- InUseState
+  VehicleState <|-- MaintenanceState
+  VehicleState <|-- DecommissionedState
+  VehicleStateMachine o-- VehicleState : state
+
+  class AssignmentHandler {
+    <<abstract>>
+    -next AssignmentHandler
+    +setNext(handler) AssignmentHandler
+    +handle(ctx) void
+    #check(ctx)* string
+  }
+  class VehicleAvailableHandler
+  class DriverActiveHandler
+  class LicenseValidHandler
+  class LicenseCategoryHandler
+  class MedicalCheckHandler
+  class InsuranceValidHandler
+  class InspectionValidHandler
+  class TripAssignmentValidator {
+    -chain AssignmentHandler
+    +validate(ctx) void
+    +check(ctx) AssignmentCheckResult
+  }
+  AssignmentHandler <|-- VehicleAvailableHandler
+  AssignmentHandler <|-- DriverActiveHandler
+  AssignmentHandler <|-- LicenseValidHandler
+  AssignmentHandler <|-- LicenseCategoryHandler
+  AssignmentHandler <|-- MedicalCheckHandler
+  AssignmentHandler <|-- InsuranceValidHandler
+  AssignmentHandler <|-- InspectionValidHandler
+  AssignmentHandler o-- AssignmentHandler : next
+  TripAssignmentValidator --> AssignmentHandler : chain
+  VehicleAvailableHandler ..> VehicleStateMachine
+
+  class MaintenancePolicy {
+    <<interface>>
+    +type MaintenancePolicyType
+    +evaluate(subject, now, thresholds) MaintenanceForecast
+  }
+  class MileageBasedPolicy
+  class TimeBasedPolicy
+  class CombinedPolicy
+  class MaintenancePolicyResolver {
+    +resolve(type) MaintenancePolicy
+  }
+  MaintenancePolicy <|.. MileageBasedPolicy
+  MaintenancePolicy <|.. TimeBasedPolicy
+  MaintenancePolicy <|.. CombinedPolicy
+  CombinedPolicy o-- MileageBasedPolicy
+  CombinedPolicy o-- TimeBasedPolicy
+  MaintenancePolicyResolver o-- MaintenancePolicy
+
+  class EventEmitter2 {
+    <<subject>>
+    +emit(event, payload)
+    +on(event, listener)
+  }
+  class TripCompletedMaintenanceListener {
+    +handle(TripCompletedEvent)
+  }
+  class MaintenanceCompletedExpenseListener {
+    +handle(MaintenanceCompletedEvent)
+  }
+  class NotificationListeners {
+    +onTripStarted(TripStartedEvent)
+    +onTripCompleted(TripCompletedEvent)
+    +onMaintenanceDue(MaintenanceDueEvent)
+    +onMaintenanceCompleted(MaintenanceCompletedEvent)
+    +onDocumentExpiring(DocumentExpiringEvent)
+  }
+  class ExpiryScannerService {
+    +scan() ScanResult
+  }
+  EventEmitter2 --> TripCompletedMaintenanceListener : trip.completed
+  EventEmitter2 --> MaintenanceCompletedExpenseListener : maintenance.completed
+  EventEmitter2 --> NotificationListeners : усі доменні події
+  ExpiryScannerService ..> EventEmitter2 : emit
+  ExpiryScannerService ..> AppConfig : getInstance()
+
+  class FleetReport~TData, TRow~ {
+    <<abstract>>
+    +key string
+    +generate(query) ReportResult
+    #collect(query)* TData
+    #compute(data, query)* TRow[]
+    #columns()* ReportColumn[]
+    #summarize(rows, query, data) ReportSummaryItem[]
+    #charts(rows, query, data) ReportChart[]
+    #format(rows, query, data) ReportResult
+  }
+  class VehicleUtilizationReport
+  class FleetCostReport
+  class UsageAnalyticsReport
+  class ReportsService {
+    -reports Map~string, FleetReport~
+    +generate(key, query) ReportResult
+    +toCsv(result) string
+  }
+  FleetReport <|-- VehicleUtilizationReport
+  FleetReport <|-- FleetCostReport
+  FleetReport <|-- UsageAnalyticsReport
+  ReportsService o-- FleetReport
+
+  class ReportQueryBuilder {
+    +create()$ ReportQueryBuilder
+    +period(from, to) this
+    +lastDays(days) this
+    +vehicles(ids) this
+    +driver(id) this
+    +withCategories(list) this
+    +groupBy(granularity) this
+    +build() ReportQuery
+  }
+  class ReportQuery {
+    <<interface>>
+    +from Date
+    +to Date
+    +vehicleIds string[]
+    +granularity Granularity
+  }
+  ReportQueryBuilder ..> ReportQuery : build()
+  class ReportsController {
+    +generate(key, params) ReportResult
+    +csv(key, params) string
+  }
+  ReportsController ..> ReportQueryBuilder : create()
+  ReportsController --> ReportsService
+  DashboardFacade ..> ReportQueryBuilder : create()
+  FleetReport ..> ReportQuery
+
+  class DashboardFacade {
+    +overview(user) Overview
+    -fleetOverview() FleetOverview
+    -driverOverview(user) DriverOverview
+  }
+
+  class VehiclesService {
+    +create(dto) Vehicle
+    +startTrip(id) Vehicle
+    +finishTrip(id, mileage) Vehicle
+    +changeStatus(id, status) Vehicle
+  }
+  class TripsService {
+    +create(dto) Trip
+    +start(id) Trip
+    +complete(id, dto) Trip
+  }
+  class MaintenanceService {
+    +forecast() VehicleForecast[]
+    +complete(id, dto) MaintenanceRecord
+  }
+  class ExpensesService {
+    +summary(filter)
+    +recordMaintenanceCost(event) Expense
+  }
+  class DriversService
+  class NotificationsService {
+    +notify(input) Notification
+  }
+
+  VehiclesService --> VehicleFactory
+  VehiclesService --> VehicleStateMachine
+  TripsService --> TripAssignmentValidator
+  TripsService --> VehiclesService
+  TripsService ..> EventEmitter2 : emit
+  MaintenanceService --> MaintenancePolicyResolver
+  MaintenanceService ..> EventEmitter2 : emit
+  TripCompletedMaintenanceListener --> MaintenanceService
+  MaintenanceCompletedExpenseListener --> ExpensesService
+  NotificationListeners --> NotificationsService
+  DashboardFacade --> VehiclesService
+  DashboardFacade --> DriversService
+  DashboardFacade --> TripsService
+  DashboardFacade --> MaintenanceService
+  DashboardFacade --> ReportsService
+  DashboardFacade --> NotificationsService
+
+
+  style AppConfig fill:#fde4e4,stroke:#c62828,stroke-width:2px,color:#111
+  style VehicleCreator fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style CarCreator fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style VanCreator fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style TruckCreator fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style BusCreator fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style VehicleFactory fill:#e1efff,stroke:#1d6fd1,stroke-width:2px,color:#111
+  style VehicleState fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style AvailableState fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style InUseState fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style MaintenanceState fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style DecommissionedState fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style VehicleStateMachine fill:#dcf5ea,stroke:#00875f,stroke-width:2px,color:#111
+  style AssignmentHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style VehicleAvailableHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style DriverActiveHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style LicenseValidHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style LicenseCategoryHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style MedicalCheckHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style InsuranceValidHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style InspectionValidHandler fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style TripAssignmentValidator fill:#fff2cc,stroke:#c48a00,stroke-width:2px,color:#111
+  style MaintenancePolicy fill:#ece6ff,stroke:#6a4ce2,stroke-width:2px,color:#111
+  style MileageBasedPolicy fill:#ece6ff,stroke:#6a4ce2,stroke-width:2px,color:#111
+  style TimeBasedPolicy fill:#ece6ff,stroke:#6a4ce2,stroke-width:2px,color:#111
+  style CombinedPolicy fill:#ece6ff,stroke:#6a4ce2,stroke-width:2px,color:#111
+  style MaintenancePolicyResolver fill:#ece6ff,stroke:#6a4ce2,stroke-width:2px,color:#111
+  style EventEmitter2 fill:#ffe3ef,stroke:#c2185b,stroke-width:2px,color:#111
+  style TripCompletedMaintenanceListener fill:#ffe3ef,stroke:#c2185b,stroke-width:2px,color:#111
+  style MaintenanceCompletedExpenseListener fill:#ffe3ef,stroke:#c2185b,stroke-width:2px,color:#111
+  style NotificationListeners fill:#ffe3ef,stroke:#c2185b,stroke-width:2px,color:#111
+  style ExpiryScannerService fill:#ffe3ef,stroke:#c2185b,stroke-width:2px,color:#111
+  style FleetReport fill:#e3f4d9,stroke:#3f8a12,stroke-width:2px,color:#111
+  style VehicleUtilizationReport fill:#e3f4d9,stroke:#3f8a12,stroke-width:2px,color:#111
+  style FleetCostReport fill:#e3f4d9,stroke:#3f8a12,stroke-width:2px,color:#111
+  style UsageAnalyticsReport fill:#e3f4d9,stroke:#3f8a12,stroke-width:2px,color:#111
+  style ReportQueryBuilder fill:#ffe6d5,stroke:#e0601b,stroke-width:2px,color:#111
+  style ReportQuery fill:#ffe6d5,stroke:#e0601b,stroke-width:2px,color:#111
+  style DashboardFacade fill:#dff3f6,stroke:#0e7c8c,stroke-width:2px,color:#111
+  style SettingsService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style ReportsService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style ReportsController fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style VehiclesService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style TripsService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style MaintenanceService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style ExpensesService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style DriversService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
+  style NotificationsService fill:#f3f4f6,stroke:#6b7280,stroke-width:1px,color:#111
