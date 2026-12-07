@@ -2,10 +2,6 @@ import { InvalidStateTransitionError } from '../../common/errors/domain.error';
 import { VehicleStatus } from '../vehicle.enums';
 import { stateFor, VehicleState } from './vehicle-state';
 
-/**
- * GoF: State — контекст. Зберігає поточний стан і делегує йому всі дії,
- * тож правила переходів живуть у класах станів, а не в if/switch сервісу.
- */
 export class VehicleStateMachine {
   private state: VehicleState;
 
@@ -59,7 +55,6 @@ export class VehicleStateMachine {
     return this;
   }
 
-  /** Перехід до цільового стану через відповідну дію поточного стану. */
   transitionTo(target: VehicleStatus): this {
     switch (target) {
       case VehicleStatus.InUse:

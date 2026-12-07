@@ -1,4 +1,3 @@
-/** Параметри, які адміністратор може змінювати під час роботи системи. */
 export interface RuntimeSettings {
   companyName: string;
   expiryWarningDays: number;
@@ -6,13 +5,6 @@ export interface RuntimeSettings {
   maintenanceSoonDays: number;
 }
 
-/**
- * GoF: Singleton.
- * Єдиний об'єкт конфігурації застосунку. Значення зчитуються з process.env
- * один раз, далі всі модулі отримують той самий екземпляр через getInstance().
- * Частину параметрів адміністратор змінює з адмін-панелі (applyRuntimeSettings) —
- * завдяки єдиному екземпляру нові значення одразу бачать усі сервіси.
- */
 export class AppConfig {
   private static instance: AppConfig | null = null;
 

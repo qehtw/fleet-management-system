@@ -4,12 +4,6 @@ import { addDays, DAY_MS } from '../../common/utils/date.util';
 import { ExpenseCategory } from '../../expenses/expense.schema';
 import { Granularity, ReportQuery } from './report-query';
 
-/**
- * GoF: Builder — покрокове складання параметрів звіту.
- * Контролер наповнює builder із query-параметрів, DashboardFacade — з коду
- * (напр. «поточний місяць»), а метод build() один раз перевіряє
- * узгодженість і підставляє значення за замовчуванням.
- */
 export class ReportQueryBuilder {
   private from?: Date;
   private to?: Date;

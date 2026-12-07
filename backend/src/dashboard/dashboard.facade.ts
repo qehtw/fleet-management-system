@@ -29,12 +29,6 @@ const DOC_LABELS: Record<ExpiringDocument['kind'], string> = {
   medical: 'Медогляд',
 };
 
-/**
- * GoF: Facade.
- * Головна сторінка потребує даних із п'яти підсистем (авто, водії, поїздки,
- * ТО, звіти/витрати, сповіщення). Фасад приховує цю складність за одним
- * методом overview(), тож контролер і фронтенд залежать лише від нього.
- */
 @Injectable()
 export class DashboardFacade {
   constructor(

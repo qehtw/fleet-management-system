@@ -11,7 +11,6 @@ const KEY = 'global';
 export class SettingsService implements OnModuleInit {
   constructor(@InjectModel(Settings.name) private readonly model: Model<SettingsDocument>) {}
 
-  /** При старті накладаємо збережені налаштування на значення з .env. */
   async onModuleInit() {
     const saved = await this.model.findOne({ key: KEY }).lean();
     if (saved) AppConfig.getInstance().applyRuntimeSettings(this.pick(saved));

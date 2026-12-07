@@ -1,6 +1,5 @@
 import { MaintenancePolicyType } from '../../vehicles/vehicle.enums';
 
-/** Дані авто, потрібні політиці ТО. */
 export interface MaintenanceSubject {
   mileage: number;
   maintenanceIntervalKm: number;
@@ -10,9 +9,7 @@ export interface MaintenanceSubject {
 }
 
 export interface MaintenanceThresholds {
-  /** За скільки км до планового ТО вважати його «скоро». */
   soonKm: number;
-  /** За скільки днів до планового ТО вважати його «скоро». */
   soonDays: number;
 }
 
@@ -28,11 +25,6 @@ export interface MaintenanceForecast {
   reason: string;
 }
 
-/**
- * GoF: Strategy — інтерфейс політики планування ТО.
- * Сервіс ТО працює з будь-якою політикою однаково; конкретна стратегія
- * обирається за полем maintenancePolicy автомобіля.
- */
 export interface MaintenancePolicy {
   readonly type: MaintenancePolicyType;
   readonly label: string;

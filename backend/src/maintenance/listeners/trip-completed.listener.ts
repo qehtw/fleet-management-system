@@ -4,11 +4,6 @@ import { DomainEvents, MaintenanceDueEvent, TripCompletedEvent } from '../../com
 import { VehiclesService } from '../../vehicles/vehicles.service';
 import { MaintenanceService } from '../maintenance.service';
 
-/**
- * GoF: Observer — підписник на trip.completed.
- * Після кожної поїздки пробіг зростає, тож перевіряємо політику ТО
- * і, якщо обслуговування скоро або прострочене, публікуємо maintenance.due.
- */
 @Injectable()
 export class TripCompletedMaintenanceListener {
   constructor(

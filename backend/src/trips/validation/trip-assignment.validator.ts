@@ -17,7 +17,6 @@ export interface AssignmentCheckResult {
   rules: { rule: string; description: string }[];
 }
 
-/** Збирає ланцюжок перевірок у потрібному порядку та запускає його. */
 @Injectable()
 export class TripAssignmentValidator {
   private readonly handlers: AssignmentHandler[] = [
@@ -36,12 +35,10 @@ export class TripAssignmentValidator {
     this.chain = this.handlers[0];
   }
 
-  /** Кидає TripAssignmentError на першому порушеному правилі. */
   validate(ctx: TripAssignmentContext): void {
     this.chain.handle(ctx);
   }
 
-  /** Те саме, але повертає результат замість винятку (для попередньої перевірки в UI). */
   check(ctx: TripAssignmentContext): AssignmentCheckResult {
     const rules = this.handlers.map((h) => ({ rule: h.rule, description: h.description }));
     try {

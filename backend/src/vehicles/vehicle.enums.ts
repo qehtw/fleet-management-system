@@ -20,7 +20,6 @@ export enum FuelType {
   Hybrid = 'hybrid',
 }
 
-/** Політика планування ТО (див. maintenance/policies — Strategy). */
 export enum MaintenancePolicyType {
   Mileage = 'mileage',
   Time = 'time',

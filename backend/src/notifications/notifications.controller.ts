@@ -40,7 +40,6 @@ export class NotificationsController {
     return this.notifications.markAllRead(user);
   }
 
-  /** Позачергова перевірка строків документів і ТО. */
   @Roles(Role.Admin, Role.Manager)
   @Post('scan')
   scan() {

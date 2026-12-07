@@ -80,7 +80,6 @@ export class MaintenanceService {
     return record.save();
   }
 
-  /** Початок робіт: авто переходить у стан «На обслуговуванні» (State). */
   async start(id: string) {
     const record = await this.findOne(id);
     if (record.status !== MaintenanceStatus.Planned) {
@@ -92,11 +91,6 @@ export class MaintenanceService {
     return record.save();
   }
 
-  /**
-   * Завершення робіт. Для планового ТО оновлює дату/пробіг останнього
-   * обслуговування (з цього рахується наступне), повертає авто в «Доступний»
-   * і публікує maintenance.completed (на неї підписаний облік витрат).
-   */
   async complete(id: string, dto: CompleteMaintenanceDto) {
     const record = await this.findOne(id);
     if (record.status !== MaintenanceStatus.Planned && record.status !== MaintenanceStatus.InProgress) {
@@ -109,7 +103,6 @@ export class MaintenanceService {
 
     const isService = record.kind === MaintenanceKind.Service;
     if (vehicle.status === VehicleStatus.Maintenance) {
-      // Ремонт і техогляд не скидають інтервал планового ТО.
       vehicle = await this.vehicles.finishMaintenance(vehicleId, mileage, isService ? completedAt : undefined);
     } else if (isService) {
       vehicle = await this.vehicles.recordMaintenance(vehicleId, completedAt, mileage);
@@ -154,7 +147,6 @@ export class MaintenanceService {
     return this.policies.list();
   }
 
-  /** Прогноз ТО для одного авто за його політикою (Strategy). */
   forecastFor(vehicle: Vehicle & { _id: unknown }, now = new Date()): VehicleForecast {
     const cfg = AppConfig.getInstance();
     const policy = this.policies.resolve(vehicle.maintenancePolicy);
@@ -169,7 +161,6 @@ export class MaintenanceService {
     };
   }
 
-  /** Прогноз ТО для всього автопарку, від найтерміновіших. */
   async forecast(): Promise<VehicleForecast[]> {
     const [vehicles, planned] = await Promise.all([
       this.vehicleModel.find({ status: { $ne: VehicleStatus.Decommissioned } }).lean(),
@@ -187,7 +178,6 @@ export class MaintenanceService {
       );
   }
 
-  /** Автоматично планує ТО за прогнозом політики (не дублює вже заплановане). */
   async planFromForecast(vehicleId: string) {
     const existing = await this.recordModel.findOne({
       vehicle: vehicleId,

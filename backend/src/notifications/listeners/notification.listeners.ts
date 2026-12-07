@@ -23,12 +23,6 @@ const DOCUMENTS: Record<DocumentExpiringEvent['documentType'], { type: Notificat
   medical: { type: NotificationType.MedicalExpiring, name: 'Медогляд' },
 };
 
-/**
- * GoF: Observer — конкретні спостерігачі, що перетворюють доменні події
- * на сповіщення користувачам. Видавці подій (trips, maintenance, сканер)
- * про цей клас нічого не знають; новий канал (e-mail, Telegram) можна
- * додати ще одним слухачем без змін у бізнес-логіці.
- */
 @Injectable()
 export class NotificationListeners {
   constructor(

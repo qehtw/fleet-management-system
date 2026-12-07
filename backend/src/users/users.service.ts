@@ -13,7 +13,6 @@ export class UsersService {
     return this.userModel.find().select('-passwordHash').populate('driver', 'fullName').sort({ createdAt: -1 });
   }
 
-  /** Облікові записи, прив'язані до картки водія (для персональних сповіщень). */
   findByDriver(driverId: string) {
     return this.userModel.find({ driver: driverId, active: true }).select('_id').lean();
   }

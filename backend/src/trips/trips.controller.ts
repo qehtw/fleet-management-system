@@ -17,7 +17,6 @@ import { TripsService } from './trips.service';
 export class TripsController {
   constructor(private readonly trips: TripsService) {}
 
-  /** Водій бачить лише власні поїздки. */
   @Roles(Role.Admin, Role.Manager, Role.Driver)
   @Get()
   findAll(@Query() query: TripQueryDto, @CurrentUser() user: AuthUser) {
@@ -30,7 +29,6 @@ export class TripsController {
     return this.trips.findOne(id, user);
   }
 
-  /** Попередньо перевіряє, чи можна призначити поїздку (Chain of Responsibility). */
   @Post('check')
   check(@Body() dto: CheckAssignmentDto) {
     return this.trips.checkAssignment(dto);

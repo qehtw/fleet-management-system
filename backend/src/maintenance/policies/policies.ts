@@ -9,7 +9,6 @@ import {
   URGENCY_RANK,
 } from './maintenance-policy';
 
-/** ТО за пробігом: кожні N км від останнього обслуговування. */
 export class MileageBasedPolicy implements MaintenancePolicy {
   readonly type = MaintenancePolicyType.Mileage;
   readonly label = 'За пробігом';
@@ -24,7 +23,6 @@ export class MileageBasedPolicy implements MaintenancePolicy {
   }
 }
 
-/** ТО за часом: кожні N днів від останнього обслуговування. */
 export class TimeBasedPolicy implements MaintenancePolicy {
   readonly type = MaintenancePolicyType.Time;
   readonly label = 'За часом';
@@ -41,7 +39,6 @@ export class TimeBasedPolicy implements MaintenancePolicy {
   }
 }
 
-/** Комбінована: ТО потрібне за тим критерієм, що настає раніше (пробіг або час). */
 export class CombinedPolicy implements MaintenancePolicy {
   readonly type = MaintenancePolicyType.Combined;
   readonly label = 'Комбінована';

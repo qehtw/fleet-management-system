@@ -27,7 +27,6 @@ export class DriversService {
     return result;
   }
 
-  /** Водії, у яких посвідчення або медогляд спливає до вказаної дати. */
   findWithExpiringDocuments(until: Date) {
     return this.driverModel
       .find({

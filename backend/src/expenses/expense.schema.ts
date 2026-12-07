@@ -27,7 +27,6 @@ export class Expense {
   @Prop({ type: String, enum: Object.values(ExpenseCategory), required: true, index: true })
   category: ExpenseCategory;
 
-  /** Сума, грн. */
   @Prop({ required: true, min: 0 })
   amount: number;
 
@@ -37,7 +36,6 @@ export class Expense {
   @Prop({ trim: true })
   description?: string;
 
-  /** Для пального: кількість літрів (кВт·год). */
   @Prop({ min: 0 })
   liters?: number;
 
@@ -50,7 +48,6 @@ export class Expense {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Trip' })
   trip?: Types.ObjectId;
 
-  /** Якщо витрату створено автоматично після завершення ТО. */
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'MaintenanceRecord' })
   maintenanceRecord?: Types.ObjectId;
 

@@ -34,7 +34,6 @@ export class ExpensesController {
     return this.expenses.categories();
   }
 
-  /** Водій може внести чек за пальне; диспетчер — будь-яку витрату. */
   @Roles(Role.Admin, Role.Manager, Role.Driver)
   @Post()
   create(@Body() dto: CreateExpenseDto, @CurrentUser() user: AuthUser) {

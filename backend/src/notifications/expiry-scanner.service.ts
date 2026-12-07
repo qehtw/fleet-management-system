@@ -21,11 +21,6 @@ export interface ScanResult {
   maintenance: number;
 }
 
-/**
- * Періодично перевіряє строки дії документів і потребу в ТО.
- * Сам сповіщень не створює — лише публікує доменні події
- * (document.expiring, maintenance.due), на які підписані слухачі.
- */
 @Injectable()
 export class ExpiryScannerService implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(ExpiryScannerService.name);

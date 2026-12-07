@@ -21,7 +21,6 @@ export class VehiclesController {
     return this.vehicles.findAll(query);
   }
 
-  /** Довідник типів транспорту з параметрами за замовчуванням (VehicleFactory). */
   @Roles(Role.Admin, Role.Manager, Role.Driver)
   @Get('types')
   types() {

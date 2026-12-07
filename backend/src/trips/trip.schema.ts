@@ -18,14 +18,12 @@ export class Trip {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Driver', required: true, index: true })
   driver: Types.ObjectId;
 
-  /** Запланований, а після старту — фактичний час виїзду. */
   @Prop({ required: true })
   departureAt: Date;
 
   @Prop({ required: true })
   plannedReturnAt: Date;
 
-  /** Фактичний час повернення. */
   @Prop()
   returnedAt?: Date;
 
@@ -47,7 +45,6 @@ export class Trip {
   @Prop({ min: 0 })
   endMileage?: number;
 
-  /** Пройдена відстань, км (endMileage − startMileage). */
   @Prop({ default: 0, min: 0 })
   distance: number;
 

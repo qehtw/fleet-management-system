@@ -1,6 +1,5 @@
 import { FuelType, MaintenancePolicyType, VehicleStatus, VehicleType } from '../vehicle.enums';
 
-/** Характеристики типу транспорту, що використовуються як значення за замовчуванням. */
 export interface VehicleTypeProfile {
   type: VehicleType;
   label: string;
@@ -12,7 +11,6 @@ export interface VehicleTypeProfile {
   maintenancePolicy: MaintenancePolicyType;
 }
 
-/** Вхідні дані, з яких фабрика створює опис нового автомобіля. */
 export interface VehicleInput {
   brand: string;
   model: string;
@@ -33,7 +31,6 @@ export interface VehicleInput {
   notes?: string;
 }
 
-/** Готовий до збереження опис автомобіля (продукт фабрики). */
 export interface VehicleBlueprint extends Required<Pick<VehicleInput, 'brand' | 'model' | 'year' | 'vin' | 'plateNumber'>> {
   type: VehicleType;
   status: VehicleStatus;
@@ -52,12 +49,6 @@ export interface VehicleBlueprint extends Required<Pick<VehicleInput, 'brand' | 
   notes?: string;
 }
 
-/**
- * GoF: Factory Method — абстрактний творець.
- * Алгоритм створення (create) спільний для всіх типів, а конкретні підкласи
- * перевизначають фабричний метод createProfile(), що визначає параметри типу
- * (категорію посвідчення, норму витрати пального, інтервали ТО).
- */
 export abstract class VehicleCreator {
   protected abstract createProfile(): VehicleTypeProfile;
 

@@ -1,12 +1,6 @@
 import { InvalidStateTransitionError } from '../../common/errors/domain.error';
 import { VehicleStatus } from '../vehicle.enums';
 
-/**
- * GoF: State — абстрактний стан автомобіля.
- * Кожна дія (почати поїздку, відправити на ТО, списати …) за замовчуванням
- * заборонена; конкретні стани дозволяють лише ті переходи, які мають сенс
- * для них, і повертають новий стан.
- */
 export abstract class VehicleState {
   abstract readonly status: VehicleStatus;
   abstract readonly label: string;
@@ -20,7 +14,6 @@ export abstract class VehicleState {
     return this.transitions.includes(target);
   }
 
-  /** Чи можна призначати авто на нову поїздку. */
   canAcceptTrip(): boolean {
     return false;
   }

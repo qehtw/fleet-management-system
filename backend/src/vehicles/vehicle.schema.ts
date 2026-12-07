@@ -27,18 +27,15 @@ export class Vehicle {
   @Prop({ type: String, enum: Object.values(VehicleStatus), default: VehicleStatus.Available })
   status: VehicleStatus;
 
-  /** Поточний пробіг, км. */
   @Prop({ default: 0, min: 0 })
   mileage: number;
 
   @Prop({ type: String, enum: Object.values(FuelType), required: true })
   fuelType: FuelType;
 
-  /** Нормативна витрата пального, л (кВт·год) / 100 км. */
   @Prop({ required: true, min: 0 })
   fuelConsumption: number;
 
-  /** Мінімальна категорія посвідчення водія для керування. */
   @Prop({ required: true })
   requiredLicenseCategory: string;
 

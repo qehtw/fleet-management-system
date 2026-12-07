@@ -22,10 +22,6 @@ export interface NotifyInput {
 export class NotificationsService {
   constructor(@InjectModel(Notification.name) private readonly model: Model<NotificationDocument>) {}
 
-  /**
-   * Створює сповіщення. Якщо задано dedupeKey і таке сповіщення вже є,
-   * нове не створюється (повторне сканування не засмічує стрічку).
-   */
   async notify(input: NotifyInput) {
     const doc = { ...input, users: (input.users ?? []).map((id) => new Types.ObjectId(id)) };
     if (!input.dedupeKey) return this.model.create(doc);

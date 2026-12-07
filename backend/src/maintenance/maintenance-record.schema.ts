@@ -4,7 +4,6 @@ import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 export type MaintenanceRecordDocument = HydratedDocument<MaintenanceRecord>;
 
 export enum MaintenanceKind {
-  /** Планове технічне обслуговування — скидає лічильник інтервалу ТО. */
   Service = 'service',
   Repair = 'repair',
   Inspection = 'inspection',

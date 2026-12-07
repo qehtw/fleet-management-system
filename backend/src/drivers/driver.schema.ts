@@ -9,7 +9,6 @@ export enum DriverStatus {
   Dismissed = 'dismissed',
 }
 
-/** Категорії посвідчення водія (Україна). */
 export const LICENSE_CATEGORIES = ['A1', 'A', 'B1', 'B', 'C1', 'C', 'D1', 'D', 'BE', 'C1E', 'CE', 'D1E', 'DE', 'T'] as const;
 
 @Schema({ timestamps: true })
@@ -38,7 +37,6 @@ export class Driver {
   @Prop({ required: true })
   licenseExpiry: Date;
 
-  /** Водійський стаж, повних років. */
   @Prop({ default: 0, min: 0 })
   experienceYears: number;
 

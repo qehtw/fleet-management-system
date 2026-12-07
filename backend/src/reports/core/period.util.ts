@@ -2,7 +2,6 @@ import { Granularity } from '../builder/report-query';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Початок інтервалу (день / тиждень з понеділка / місяць), до якого належить дата. */
 function bucketStart(date: Date, g: Granularity): Date {
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   if (g === 'week') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -17,7 +16,6 @@ export function bucketLabel(date: Date, g: Granularity): string {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}`;
 }
 
-/** Усі мітки інтервалів у періоді — щоб на графіку були і «порожні» дні/тижні. */
 export function bucketLabels(from: Date, to: Date, g: Granularity): string[] {
   const labels: string[] = [];
   const cur = bucketStart(from, g);
@@ -30,7 +28,6 @@ export function bucketLabels(from: Date, to: Date, g: Granularity): string[] {
   return labels;
 }
 
-/** Тривалість перетину інтервалу [start, end] з періодом [from, to], у годинах. */
 export function overlapHours(start: Date, end: Date, from: Date, to: Date): number {
   const s = Math.max(start.getTime(), from.getTime());
   const e = Math.min(end.getTime(), to.getTime());

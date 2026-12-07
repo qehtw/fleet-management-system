@@ -3,7 +3,6 @@ import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { Role } from '../roles.enum';
 
-/** Пропускає запит, лише якщо роль користувача є серед дозволених для маршруту. */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}

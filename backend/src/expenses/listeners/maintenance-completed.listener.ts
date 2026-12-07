@@ -4,11 +4,6 @@ import { DomainEvents, MaintenanceCompletedEvent } from '../../common/events/dom
 import { ExpenseCategory } from '../expense.schema';
 import { ExpensesService } from '../expenses.service';
 
-/**
- * GoF: Observer — підписник на maintenance.completed.
- * Модуль ТО не залежить від обліку витрат: він лише повідомляє про подію,
- * а цей слухач сам заносить вартість робіт у витрати.
- */
 @Injectable()
 export class MaintenanceCompletedExpenseListener {
   private readonly logger = new Logger(MaintenanceCompletedExpenseListener.name);

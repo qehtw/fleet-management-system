@@ -47,7 +47,6 @@ export class VehiclesService {
     return { ...result, total: rows.reduce((sum, r) => sum + r.n, 0) };
   }
 
-  /** Авто, у яких страховка або техогляд спливає до вказаної дати. */
   findWithExpiringDocuments(until: Date) {
     return this.vehicleModel
       .find({
@@ -83,7 +82,6 @@ export class VehiclesService {
     return { deleted: true };
   }
 
-  /** Ручна зміна статусу диспетчером (ТО, списання, повернення в експлуатацію). */
   async changeStatus(id: string, dto: ChangeStatusDto) {
     const vehicle = await this.findOne(id);
     if (dto.status === VehicleStatus.InUse || vehicle.status === VehicleStatus.InUse) {
@@ -104,17 +102,12 @@ export class VehiclesService {
     return this.transition(id, (sm) => sm.startMaintenance());
   }
 
-  /**
-   * Повертає авто з обслуговування. Якщо передано serviceDate (планове ТО),
-   * з цієї дати й пробігу відраховується наступний інтервал ТО.
-   */
   finishMaintenance(id: string, mileage: number, serviceDate?: Date) {
     const extra: Partial<Vehicle> = { mileage };
     if (serviceDate) Object.assign(extra, { lastMaintenanceDate: serviceDate, lastMaintenanceMileage: mileage });
     return this.transition(id, (sm) => sm.finishMaintenance(), extra);
   }
 
-  /** Фіксує факт проведеного ТО без зміни статусу (якщо авто не ставили в стан «на ТО»). */
   async recordMaintenance(id: string, date: Date, mileage: number) {
     const vehicle = await this.findOne(id);
     vehicle.lastMaintenanceDate = date;
@@ -123,11 +116,6 @@ export class VehiclesService {
     return vehicle.save();
   }
 
-  /**
-   * Застосовує дію машини станів і атомарно зберігає новий статус.
-   * Умова { status: попередній } захищає від гонок, коли два запити
-   * одночасно змінюють стан того самого авто.
-   */
   private async transition(
     id: string,
     action: (sm: VehicleStateMachine) => VehicleStateMachine,

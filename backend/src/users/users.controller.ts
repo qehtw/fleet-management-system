@@ -7,7 +7,6 @@ import { Role } from '../common/roles.enum';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
 import { UsersService } from './users.service';
 
-/** Адмін-частина: керування обліковими записами. */
 @ApiTags('users')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)

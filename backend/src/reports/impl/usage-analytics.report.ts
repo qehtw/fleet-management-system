@@ -24,7 +24,6 @@ interface UsageRow {
   drivers: number;
 }
 
-/** Звіт «Аналітика використання транспорту за період» з групуванням за днями/тижнями/місяцями. */
 @Injectable()
 export class UsageAnalyticsReport extends FleetReport<PopulatedTrip[], UsageRow> {
   readonly key = 'usage';
@@ -73,7 +72,6 @@ export class UsageAnalyticsReport extends FleetReport<PopulatedTrip[], UsageRow>
     });
   }
 
-  /** Розподіл пробігу за водіями й типами авто та найчастіша мета поїздок. */
   private breakdown(trips: PopulatedTrip[]) {
     const sum = (map: Map<string, number>, key: string, v: number) => map.set(key, (map.get(key) ?? 0) + v);
     const byDriver = new Map<string, number>();

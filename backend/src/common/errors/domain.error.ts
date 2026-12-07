@@ -1,7 +1,3 @@
-/**
- * Базова доменна помилка. Доменний шар не залежить від HTTP —
- * перетворенням у відповідь займається DomainExceptionFilter.
- */
 export class DomainError extends Error {
   constructor(
     message: string,

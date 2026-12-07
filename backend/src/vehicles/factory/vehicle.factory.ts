@@ -11,12 +11,6 @@ import {
   VehicleTypeProfile,
 } from './vehicle-creator';
 
-/**
- * Точка доступу до конкретних творців (Factory Method).
- * Сервіс автомобілів не знає про конкретні класи CarCreator/TruckCreator —
- * він лише просить фабрику створити авто потрібного типу (принцип OCP:
- * новий тип транспорту = новий творець без змін у VehiclesService).
- */
 @Injectable()
 export class VehicleFactory {
   private readonly creators = new Map<VehicleType, VehicleCreator>([
@@ -36,7 +30,6 @@ export class VehicleFactory {
     return this.creatorFor(type).create(input);
   }
 
-  /** Довідник типів транспорту з параметрами за замовчуванням. */
   profiles(): VehicleTypeProfile[] {
     return [...this.creators.values()].map((c) => c.profile);
   }

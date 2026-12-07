@@ -69,7 +69,6 @@ export class CreateVehicleDto {
   notes?: string;
 }
 
-/** Тип і статус змінюються окремо: тип — незмінний, статус — через машину станів. */
 export class UpdateVehicleDto extends PartialType(OmitType(CreateVehicleDto, ['type'] as const)) {}
 
 export class ChangeStatusDto {

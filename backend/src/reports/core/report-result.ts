@@ -21,7 +21,6 @@ export interface ReportChart {
 
 export type ReportRow = Record<string, string | number>;
 
-/** Єдиний формат результату звіту — фронтенд рендерить будь-який звіт однаково. */
 export interface ReportResult {
   key: string;
   title: string;

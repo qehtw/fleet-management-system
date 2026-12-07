@@ -44,7 +44,6 @@ export class TripsService {
       .lean();
   }
 
-  /** Статистика поїздок: активні, заплановані на найближчі дні, завершені з дати since. */
   async stats(since: Date, driverId?: string) {
     const base: FilterQuery<TripDocument> = driverId ? { driver: new Types.ObjectId(driverId) } : {};
     const weekAhead = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -59,7 +58,6 @@ export class TripsService {
     return { active, upcoming, completed: completed[0]?.n ?? 0, distance: completed[0]?.km ?? 0 };
   }
 
-  /** Останні поїздки (для водія — лише власні). */
   recent(limit: number, driverId?: string, statuses?: TripStatus[]) {
     const filter: FilterQuery<TripDocument> = {};
     if (driverId) filter.driver = driverId;
@@ -82,7 +80,6 @@ export class TripsService {
     return trip;
   }
 
-  /** Попередня перевірка призначення без створення поїздки. */
   async checkAssignment(dto: CheckAssignmentDto) {
     const ctx = await this.buildContext(dto.vehicle, dto.driver, dto.departureAt, dto.plannedReturnAt);
     return this.validator.check(ctx);
@@ -100,10 +97,6 @@ export class TripsService {
     });
   }
 
-  /**
-   * Старт поїздки: повторна перевірка правил на момент виїзду,
-   * переведення авто в стан «У рейсі» (State) і фіксація пробігу на початку.
-   */
   async start(id: string, user: AuthUser) {
     const trip = await this.findOne(id, user);
     if (trip.status !== TripStatus.Planned) {
@@ -128,7 +121,6 @@ export class TripsService {
     return trip;
   }
 
-  /** Завершення поїздки: оновлення пробігу авто, повернення в «Доступний», подія trip.completed. */
   async complete(id: string, dto: CompleteTripDto, user: AuthUser) {
     const trip = await this.findOne(id, user);
     if (trip.status !== TripStatus.InProgress) {
@@ -176,7 +168,6 @@ export class TripsService {
     return `${v.brand} ${v.model} (${v.plateNumber})`;
   }
 
-  /** Формує контекст для ланцюжка перевірок. */
   protected async buildContext(
     vehicleId: string,
     driverId: string,

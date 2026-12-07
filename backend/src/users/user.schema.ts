@@ -18,7 +18,6 @@ export class User {
   @Prop({ type: String, enum: Object.values(Role), default: Role.Driver })
   role: Role;
 
-  /** Для ролі «водій» — посилання на картку водія. */
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Driver' })
   driver?: Types.ObjectId;
 

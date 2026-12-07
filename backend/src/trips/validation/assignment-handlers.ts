@@ -3,7 +3,6 @@ import { VehicleStateMachine } from '../../vehicles/state/vehicle-state-machine'
 import { formatDate } from '../../common/utils/date.util';
 import { AssignmentHandler, TripAssignmentContext } from './assignment-handler';
 
-/** 1. Авто має бути в стані, що дозволяє рейс (State), і не заброньоване на цей час. */
 export class VehicleAvailableHandler extends AssignmentHandler {
   readonly rule = 'VEHICLE_AVAILABLE';
   readonly description = 'Автомобіль доступний';
@@ -16,7 +15,6 @@ export class VehicleAvailableHandler extends AssignmentHandler {
   }
 }
 
-/** 2. Водій працює (не у відпустці / не звільнений) і не зайнятий іншою поїздкою. */
 export class DriverActiveHandler extends AssignmentHandler {
   readonly rule = 'DRIVER_ACTIVE';
   readonly description = 'Водій на роботі й вільний';
@@ -28,7 +26,6 @@ export class DriverActiveHandler extends AssignmentHandler {
   }
 }
 
-/** 3. Посвідчення водія чинне на весь період поїздки. */
 export class LicenseValidHandler extends AssignmentHandler {
   readonly rule = 'LICENSE_VALID';
   readonly description = 'Посвідчення водія чинне';
@@ -40,10 +37,6 @@ export class LicenseValidHandler extends AssignmentHandler {
   }
 }
 
-/**
- * 4. Категорія посвідчення відповідає типу авто.
- * Повна категорія покриває відповідну підкатегорію (C → C1, D → D1, B → B1).
- */
 export class LicenseCategoryHandler extends AssignmentHandler {
   readonly rule = 'LICENSE_CATEGORY';
   readonly description = 'Категорія посвідчення відповідає типу авто';
@@ -66,7 +59,6 @@ export class LicenseCategoryHandler extends AssignmentHandler {
   }
 }
 
-/** 5. Медогляд водія чинний. */
 export class MedicalCheckHandler extends AssignmentHandler {
   readonly rule = 'MEDICAL_CHECK';
   readonly description = 'Медогляд водія чинний';
@@ -78,7 +70,6 @@ export class MedicalCheckHandler extends AssignmentHandler {
   }
 }
 
-/** 6. Поліс страхування авто чинний. */
 export class InsuranceValidHandler extends AssignmentHandler {
   readonly rule = 'INSURANCE_VALID';
   readonly description = 'Страховка автомобіля чинна';
@@ -91,7 +82,6 @@ export class InsuranceValidHandler extends AssignmentHandler {
   }
 }
 
-/** 7. Технічний огляд авто чинний (якщо дата вказана). */
 export class InspectionValidHandler extends AssignmentHandler {
   readonly rule = 'INSPECTION_VALID';
   readonly description = 'Техогляд автомобіля чинний';

@@ -22,7 +22,6 @@ export class DriversController {
     return this.drivers.findAll(query);
   }
 
-  /** Картка водія для поточного користувача з роллю driver. */
   @Roles(Role.Driver)
   @Get('me')
   me(@CurrentUser() user: AuthUser) {

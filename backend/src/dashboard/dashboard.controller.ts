@@ -11,7 +11,6 @@ import { DashboardFacade } from './dashboard.facade';
 export class DashboardController {
   constructor(private readonly dashboard: DashboardFacade) {}
 
-  /** Зведена інформація для головної сторінки (вміст залежить від ролі). */
   @Get()
   overview(@CurrentUser() user: AuthUser) {
     return this.dashboard.overview(user);

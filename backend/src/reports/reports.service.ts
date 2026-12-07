@@ -6,7 +6,6 @@ import { FleetCostReport } from './impl/fleet-cost.report';
 import { UsageAnalyticsReport } from './impl/usage-analytics.report';
 import { VehicleUtilizationReport } from './impl/vehicle-utilization.report';
 
-/** Реєстр звітів: контролер звертається до будь-якого звіту через спільний інтерфейс FleetReport. */
 @Injectable()
 export class ReportsService {
   private readonly reports: Map<string, FleetReport<unknown>>;
@@ -27,7 +26,6 @@ export class ReportsService {
     return report.generate(query);
   }
 
-  /** Експорт результату у CSV (роздільник «;», BOM — щоб Excel коректно показав кирилицю). */
   toCsv(result: ReportResult): string {
     const esc = (v: unknown) => {
       const s = String(v ?? '');

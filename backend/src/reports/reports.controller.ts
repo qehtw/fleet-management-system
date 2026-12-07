@@ -17,7 +17,6 @@ interface ReportParams {
   groupBy?: string;
 }
 
-
 @ApiTags('reports')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -49,7 +48,6 @@ export class ReportsController {
     res.send(this.reports.toCsv(result));
   }
 
-  /** Builder: query-параметри запиту → незмінний ReportQuery. */
   private toQuery(p: ReportParams) {
     return ReportQueryBuilder.create()
       .period(p.from, p.to)

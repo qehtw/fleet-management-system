@@ -3,7 +3,6 @@ import { HydratedDocument } from 'mongoose';
 
 export type SettingsDocument = HydratedDocument<Settings>;
 
-/** Єдиний документ із налаштуваннями, що змінюються з адмін-панелі. */
 @Schema({ timestamps: true, collection: 'settings' })
 export class Settings {
   @Prop({ required: true, unique: true, default: 'global' })

@@ -19,7 +19,6 @@ type CostRow = Record<string, string | number> & { plateNumber: string; total: n
 
 const CATEGORIES = Object.values(ExpenseCategory);
 
-/** Звіт «Витрати на утримання автопарку»: витрати за категоріями по кожному авто. */
 @Injectable()
 export class FleetCostReport extends FleetReport<CostData, CostRow> {
   readonly key = 'costs';

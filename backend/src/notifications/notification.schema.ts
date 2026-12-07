@@ -35,7 +35,6 @@ export class Notification {
   @Prop({ required: true })
   message: string;
 
-  /** Маршрут у веб-інтерфейсі, куди веде сповіщення. */
   @Prop()
   link?: string;
 
@@ -45,18 +44,15 @@ export class Notification {
   @Prop()
   entityId?: string;
 
-  /** Ролі, яким адресовано сповіщення. */
   @Prop({ type: [String], enum: Object.values(Role), default: [] })
   roles: Role[];
 
-  /** Персональні адресати (напр., водій, у якого спливає посвідчення). */
   @Prop({ type: [MongooseSchema.Types.ObjectId], ref: 'User', default: [] })
   users: Types.ObjectId[];
 
   @Prop({ type: [MongooseSchema.Types.ObjectId], default: [] })
   readBy: Types.ObjectId[];
 
-  /** Ключ для захисту від дублікатів при повторних перевірках. */
   @Prop()
   dedupeKey?: string;
 }

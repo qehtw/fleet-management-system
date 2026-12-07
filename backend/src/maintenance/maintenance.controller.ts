@@ -26,7 +26,6 @@ export class MaintenanceController {
     return this.maintenance.findAll(query);
   }
 
-  /** Прогноз наступного ТО для кожного авто за його політикою (Strategy). */
   @Get('forecast')
   forecast() {
     return this.maintenance.forecast();

@@ -26,7 +26,6 @@ interface UtilizationRow {
   utilization: number;
 }
 
-/** Звіт «Завантаженість автомобілів»: частка днів періоду, коли авто було в рейсі. */
 @Injectable()
 export class VehicleUtilizationReport extends FleetReport<UtilizationData, UtilizationRow> {
   readonly key = 'utilization';

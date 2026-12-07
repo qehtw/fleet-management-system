@@ -37,7 +37,6 @@ export class ExpensesService {
       .lean();
   }
 
-  /** Підсумки за категоріями для тих самих фільтрів. */
   async summary(query: ExpenseQueryDto, user?: AuthUser) {
     const rows = await this.expenseModel.aggregate<{ _id: ExpenseCategory; total: number; count: number }>([
       { $match: this.buildFilter(query, user) },
@@ -78,7 +77,6 @@ export class ExpensesService {
     return { deleted: true };
   }
 
-  /** Ідемпотентно створює витрату для завершеного запису ТО. */
   recordMaintenanceCost(params: {
     recordId: string;
     vehicleId: string;

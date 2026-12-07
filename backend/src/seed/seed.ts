@@ -1,7 +1,3 @@
-/**
- * Заповнення бази демонстраційними даними: npm run seed
- * Увага: скрипт очищає всі колекції системи.
- */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
@@ -23,7 +19,6 @@ import { VehicleFactory } from '../vehicles/factory/vehicle.factory';
 import { FuelType, MaintenancePolicyType, VehicleStatus, VehicleType } from '../vehicles/vehicle.enums';
 import { Vehicle } from '../vehicles/vehicle.schema';
 
-/** Детермінований генератор випадкових чисел — дані однакові при кожному запуску. */
 function mulberry32(seed: number) {
   return () => {
     seed |= 0;
@@ -108,7 +103,6 @@ async function seed() {
   const today = at(now, 0);
   const start = addDays(today, -HISTORY_DAYS);
 
-  // ---------- Водії ----------
   const driverData: Partial<Driver>[] = [
     { fullName: 'Гриценко Андрій Петрович', licenseCategories: ['B', 'C', 'CE'], experienceYears: 14 },
     { fullName: 'Мельник Оксана Василівна', licenseCategories: ['B'], experienceYears: 7 },
@@ -133,13 +127,11 @@ async function seed() {
       status: DriverStatus.Active,
     })),
   );
-  // Ситуації для демонстрації сповіщень і ланцюжка перевірок
-  await drivers.updateOne({ _id: createdDrivers[7]._id }, { licenseExpiry: addDays(today, 18) }); // посвідчення спливає
-  await drivers.updateOne({ _id: createdDrivers[3]._id }, { medicalCheckExpiry: addDays(today, -4) }); // медогляд прострочено
+  await drivers.updateOne({ _id: createdDrivers[7]._id }, { licenseExpiry: addDays(today, 18) });
+  await drivers.updateOne({ _id: createdDrivers[3]._id }, { medicalCheckExpiry: addDays(today, -4) });
   await drivers.updateOne({ _id: createdDrivers[6]._id }, { status: DriverStatus.OnLeave });
   await drivers.updateOne({ _id: createdDrivers[4]._id }, { medicalCheckExpiry: addDays(today, 9) });
 
-  // ---------- Користувачі ----------
   await users.insertMany([
     { email: 'admin@fleet.ua', fullName: 'Адміністратор системи', role: Role.Admin, passwordHash: hashPassword('admin123') },
     { email: 'manager@fleet.ua', fullName: 'Іваненко Марія Сергіївна', role: Role.Manager, passwordHash: hashPassword('manager123') },
@@ -152,7 +144,6 @@ async function seed() {
     },
   ]);
 
-  // ---------- Автомобілі (через VehicleFactory — Factory Method) ----------
   const fleet: { type: VehicleType; brand: string; model: string; year: number; vin: string; plate: string; mileage: number; fuel?: FuelType; color: string; policy?: MaintenancePolicyType }[] = [
     { type: VehicleType.Car, brand: 'Toyota', model: 'Camry', year: 2021, vin: 'JTNB11HK5M3012345', plate: 'BC1234AA', mileage: 58200, color: 'Сірий' },
     { type: VehicleType.Car, brand: 'Skoda', model: 'Octavia', year: 2020, vin: 'TMBJJ7NE4L0234567', plate: 'BC2345AB', mileage: 81400, color: 'Білий' },
@@ -166,7 +157,6 @@ async function seed() {
     { type: VehicleType.Car, brand: 'Daewoo', model: 'Lanos', year: 2008, vin: 'SUPTF69YD8W301234', plate: 'BC0123AP', mileage: 287000, fuel: FuelType.Lpg, color: 'Зелений', policy: MaintenancePolicyType.Time },
   ];
 
-  /** Пробіг на початку історії: від нього додаємо поїздки, у кінці отримаємо поточний. */
   const state = fleet.map((f) => ({ mileage: f.mileage - between(4000, 9000) }));
   const createdVehicles = await vehicles.insertMany(
     fleet.map((f, i) =>
@@ -192,7 +182,6 @@ async function seed() {
   const activeVehicles = V.filter((v) => v.plate !== 'BC0123AP');
   const workingDrivers = D.filter((_, i) => i !== 6 && i !== 3);
 
-  // ---------- Історія поїздок, витрат на пальне ----------
   const tripDocs: Partial<Trip>[] = [];
   const expenseDocs: Partial<Expense>[] = [];
   for (let day = new Date(start); day < today; day = addDays(day, 1)) {
@@ -245,7 +234,6 @@ async function seed() {
       }
     }
   }
-  // Декілька скасованих поїздок
   for (let i = 0; i < 3; i++) {
     const v = pick(activeVehicles);
     const day = addDays(today, -between(5, 60));
@@ -263,7 +251,6 @@ async function seed() {
     } as Partial<Trip>);
   }
 
-  // ---------- ТО та ремонти ----------
   const maintenanceDocs: Partial<MaintenanceRecord>[] = [];
   const serviceTitles = ['ТО-1: заміна оливи та фільтрів', 'ТО-2: оливи, фільтри, гальмівна система', 'Сезонне ТО, заміна шин'];
   for (const v of activeVehicles) {
@@ -298,7 +285,6 @@ async function seed() {
     }
   }
 
-  // ---------- Страхування та інші витрати ----------
   for (const v of activeVehicles) {
     expenseDocs.push({
       vehicle: v.doc._id,
@@ -318,7 +304,6 @@ async function seed() {
     }
   }
 
-  // ---------- Поточний стан автопарку ----------
   const byPlate = (plate: string) => V.find((v) => v.plate === plate)!;
   const lastMaintenanceUpdates: Promise<unknown>[] = [];
   for (const v of V) {
@@ -334,7 +319,6 @@ async function seed() {
   }
   await Promise.all(lastMaintenanceUpdates);
 
-  // ТО прострочене за пробігом (MAN) і наближається (Transporter, Camry)
   const man = byPlate('BC7890AK');
   await vehicles.updateOne({ _id: man.doc._id }, { lastMaintenanceMileage: man.mileage - 30800, lastMaintenanceDate: addDays(today, -150) });
   const t6 = byPlate('BC4567AE');
@@ -342,14 +326,11 @@ async function seed() {
   const camry = byPlate('BC1234AA');
   await vehicles.updateOne({ _id: camry.doc._id }, { lastMaintenanceDate: addDays(today, -356), lastMaintenanceMileage: camry.mileage - 9000 });
 
-  // Документи авто, що спливають
   await vehicles.updateOne({ _id: byPlate('BC6789AI').doc._id }, { insuranceExpiry: addDays(today, 11) });
   await vehicles.updateOne({ _id: byPlate('BC8901AM').doc._id }, { inspectionExpiry: addDays(today, 24) });
 
-  // Списаний автомобіль
   await vehicles.updateOne({ _id: byPlate('BC0123AP').doc._id }, { status: VehicleStatus.Decommissioned, notes: 'Списано через знос кузова' });
 
-  // Sprinter зараз на обслуговуванні
   const sprinter = byPlate('BC5678AH');
   await vehicles.updateOne({ _id: sprinter.doc._id }, { status: VehicleStatus.Maintenance });
   maintenanceDocs.push({
@@ -364,7 +345,6 @@ async function seed() {
     serviceProvider: 'Офіційний дилер',
   } as Partial<MaintenanceRecord>);
 
-  // Заплановані ТО
   maintenanceDocs.push(
     {
       vehicle: man.doc._id,
@@ -386,7 +366,6 @@ async function seed() {
     } as Partial<MaintenanceRecord>,
   );
 
-  // Поїздка, що триває зараз (Camry, Мельник О.)
   await vehicles.updateOne({ _id: camry.doc._id }, { status: VehicleStatus.InUse });
   tripDocs.push({
     vehicle: camry.doc._id,
@@ -401,12 +380,11 @@ async function seed() {
     distance: 0,
   } as Partial<Trip>);
 
-  // Заплановані поїздки на найближчі дні
   const planned: [number, VehicleType, number, number][] = [
-    [0, VehicleType.Truck, 1, 6], // Гриценко (driver@fleet.ua), DAF
-    [2, VehicleType.Bus, 1, 7], // Бондар, автобус
-    [0, VehicleType.Van, 3, 8], // Гриценко, Transporter
-    [4, VehicleType.Van, 2, 9], // Савчук, Transit
+    [0, VehicleType.Truck, 1, 6],
+    [2, VehicleType.Bus, 1, 7],
+    [0, VehicleType.Van, 3, 8],
+    [4, VehicleType.Van, 2, 9],
   ];
   const plannedVehicles: Record<VehicleType, string[]> = {
     [VehicleType.Truck]: ['BC8901AM'],
@@ -436,7 +414,6 @@ async function seed() {
   await maintenance.insertMany(maintenanceDocs);
   await expenses.insertMany(expenseDocs);
 
-  // Сповіщення формує сканер строків через події (Observer)
   const scan = await app.get(ExpiryScannerService).scan();
   await new Promise((r) => setTimeout(r, 1500));
 
