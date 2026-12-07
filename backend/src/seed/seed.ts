@@ -36,7 +36,7 @@ const money = (n: number) => Math.round(n * 100) / 100;
 const at = (day: Date, hours: number, minutes = 0) =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes);
 
-const HISTORY_DAYS = 120;
+const HISTORY_DAYS = 185;
 const FUEL_PRICE: Record<FuelType, number> = {
   [FuelType.Petrol]: 58.5,
   [FuelType.Diesel]: 55.9,
@@ -256,8 +256,8 @@ async function seed() {
   for (const v of activeVehicles) {
     const visits = between(1, 2);
     for (let k = 0; k < visits; k++) {
-      const date = at(addDays(start, between(10, HISTORY_DAYS - 10)), 10);
-      const isRepair = rnd() < 0.35;
+      const date = at(addDays(today, k === 0 ? -between(15, 100) : -between(10, HISTORY_DAYS - 10)), 10);
+      const isRepair = k > 0 && rnd() < 0.6;
       const cost = isRepair ? between(2500, 18000) : v.type === VehicleType.Truck ? between(9000, 22000) : between(3200, 9500);
       const id = new Types.ObjectId();
       const mileageAtService = v.mileage - between(500, 3000);
