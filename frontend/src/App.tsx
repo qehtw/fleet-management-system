@@ -4,6 +4,9 @@ import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
 import { DriversPage } from './pages/drivers/DriversPage';
+import { ExpensesPage } from './pages/expenses/ExpensesPage';
+import { MaintenancePage } from './pages/maintenance/MaintenancePage';
+import { TripsPage } from './pages/trips/TripsPage';
 import { LoginPage } from './pages/LoginPage';
 import { VehiclesPage } from './pages/vehicles/VehiclesPage';
 
@@ -23,6 +26,9 @@ export function App() {
         <Route index element={<DashboardPage />} />
         <Route path="vehicles" element={<ProtectedRoute roles={STAFF}><VehiclesPage /></ProtectedRoute>} />
         <Route path="drivers" element={<ProtectedRoute roles={STAFF}><DriversPage /></ProtectedRoute>} />
+        <Route path="trips" element={<TripsPage />} />
+        <Route path="maintenance" element={<ProtectedRoute roles={STAFF}><MaintenancePage /></ProtectedRoute>} />
+        <Route path="expenses" element={<ExpensesPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
