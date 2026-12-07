@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { Role } from './api/types';
+import { SettingsPage } from './pages/admin/SettingsPage';
+import { UsersPage } from './pages/admin/UsersPage';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { DashboardPage } from './pages/DashboardPage';
@@ -33,6 +35,8 @@ export function App() {
         <Route path="expenses" element={<ExpensesPage />} />
         <Route path="reports" element={<ProtectedRoute roles={STAFF}><ReportsPage /></ProtectedRoute>} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="admin/users" element={<ProtectedRoute roles={['admin']}><UsersPage /></ProtectedRoute>} />
+        <Route path="admin/settings" element={<ProtectedRoute roles={['admin']}><SettingsPage /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
