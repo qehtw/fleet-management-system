@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { ParseObjectIdPipe } from '../common/pipes/parse-object-id.pipe';
 import { Role } from '../common/roles.enum';
-import { CheckAssignmentDto, CreateTripDto, TripQueryDto } from './dto/trip.dto';
+import { CheckAssignmentDto, CompleteTripDto, CreateTripDto, TripQueryDto } from './dto/trip.dto';
 import { TripsService } from './trips.service';
 
 @ApiTags('trips')
@@ -39,5 +39,22 @@ export class TripsController {
   @Post()
   create(@Body() dto: CreateTripDto, @CurrentUser() user: AuthUser) {
     return this.trips.create(dto, user);
+  }
+
+  @Roles(Role.Admin, Role.Manager, Role.Driver)
+  @Post(':id/start')
+  start(@Param('id', ParseObjectIdPipe) id: string, @CurrentUser() user: AuthUser) {
+    return this.trips.start(id, user);
+  }
+
+  @Roles(Role.Admin, Role.Manager, Role.Driver)
+  @Post(':id/complete')
+  complete(@Param('id', ParseObjectIdPipe) id: string, @Body() dto: CompleteTripDto, @CurrentUser() user: AuthUser) {
+    return this.trips.complete(id, dto, user);
+  }
+
+  @Post(':id/cancel')
+  cancel(@Param('id', ParseObjectIdPipe) id: string) {
+    return this.trips.cancel(id);
   }
 }
