@@ -4,6 +4,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './auth/auth.module';
 import { DriversModule } from './drivers/drivers.module';
+import { MaintenanceModule } from './maintenance/maintenance.module';
 import { AppConfig } from './config/app-config';
 import { TripsModule } from './trips/trips.module';
 import { UsersModule } from './users/users.module';
@@ -21,6 +22,7 @@ import { VehiclesModule } from './vehicles/vehicles.module';
     VehiclesModule,
     DriversModule,
     TripsModule,
+    MaintenanceModule,
   ],
 })
 export class AppModule {}

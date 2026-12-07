@@ -85,12 +85,14 @@ export class VehiclesService {
     return this.transition(id, (sm) => sm.startMaintenance());
   }
 
-  finishMaintenance(id: string, date: Date, mileage: number) {
-    return this.transition(id, (sm) => sm.finishMaintenance(), {
-      lastMaintenanceDate: date,
-      lastMaintenanceMileage: mileage,
-      mileage,
-    });
+  /**
+   * Повертає авто з обслуговування. Якщо передано serviceDate (планове ТО),
+   * з цієї дати й пробігу відраховується наступний інтервал ТО.
+   */
+  finishMaintenance(id: string, mileage: number, serviceDate?: Date) {
+    const extra: Partial<Vehicle> = { mileage };
+    if (serviceDate) Object.assign(extra, { lastMaintenanceDate: serviceDate, lastMaintenanceMileage: mileage });
+    return this.transition(id, (sm) => sm.finishMaintenance(), extra);
   }
 
   /** Фіксує факт проведеного ТО без зміни статусу (якщо авто не ставили в стан «на ТО»). */

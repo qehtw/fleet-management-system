@@ -12,6 +12,8 @@ export class AppConfig {
   readonly jwtExpiresIn: string;
   readonly expiryWarningDays: number;
   readonly notificationScanMinutes: number;
+  readonly maintenanceSoonKm: number;
+  readonly maintenanceSoonDays: number;
 
   private constructor(env: NodeJS.ProcessEnv) {
     this.port = Number(env.PORT ?? 3000);
@@ -20,6 +22,8 @@ export class AppConfig {
     this.jwtExpiresIn = env.JWT_EXPIRES_IN ?? '8h';
     this.expiryWarningDays = Number(env.EXPIRY_WARNING_DAYS ?? 30);
     this.notificationScanMinutes = Number(env.NOTIFICATION_SCAN_MINUTES ?? 60);
+    this.maintenanceSoonKm = Number(env.MAINTENANCE_SOON_KM ?? 1000);
+    this.maintenanceSoonDays = Number(env.MAINTENANCE_SOON_DAYS ?? 14);
   }
 
   static getInstance(): AppConfig {
