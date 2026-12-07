@@ -8,6 +8,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { AppConfig } from './config/app-config';
+import { ReportsModule } from './reports/reports.module';
 import { SettingsModule } from './settings/settings.module';
 import { TripsModule } from './trips/trips.module';
 import { UsersModule } from './users/users.module';
@@ -29,6 +30,7 @@ import { VehiclesModule } from './vehicles/vehicles.module';
     ExpensesModule,
     NotificationsModule,
     SettingsModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}
