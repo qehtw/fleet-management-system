@@ -14,3 +14,8 @@ export function resolvePeriod(from?: string, to?: string): { from: Date; to: Dat
   const start = from ? new Date(from) : addDays(end, -30);
   return { from: start, to: end };
 }
+
+/** Дата у форматі ДД.ММ.РРРР. */
+export function formatDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}

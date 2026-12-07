@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './auth/auth.module';
 import { DriversModule } from './drivers/drivers.module';
 import { AppConfig } from './config/app-config';
+import { TripsModule } from './trips/trips.module';
 import { UsersModule } from './users/users.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 
@@ -19,6 +20,7 @@ import { VehiclesModule } from './vehicles/vehicles.module';
     AuthModule,
     VehiclesModule,
     DriversModule,
+    TripsModule,
   ],
 })
 export class AppModule {}
