@@ -133,6 +133,9 @@ export class MaintenanceService {
         vehicleId,
         `${vehicle.brand} ${vehicle.model} (${vehicle.plateNumber})`,
         dto.cost,
+        record.kind,
+        record.title,
+        completedAt,
       ),
     );
     return record;

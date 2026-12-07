@@ -51,6 +51,10 @@ export class MaintenanceCompletedEvent {
     readonly vehicleId: string,
     readonly vehicleLabel: string,
     readonly cost: number,
+    /** service | repair | inspection */
+    readonly kind: string,
+    readonly title: string,
+    readonly completedAt: Date,
   ) {}
 }
 
