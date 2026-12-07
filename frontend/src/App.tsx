@@ -6,6 +6,8 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DriversPage } from './pages/drivers/DriversPage';
 import { ExpensesPage } from './pages/expenses/ExpensesPage';
 import { MaintenancePage } from './pages/maintenance/MaintenancePage';
+import { NotificationsPage } from './pages/NotificationsPage';
+import { ReportsPage } from './pages/reports/ReportsPage';
 import { TripsPage } from './pages/trips/TripsPage';
 import { LoginPage } from './pages/LoginPage';
 import { VehiclesPage } from './pages/vehicles/VehiclesPage';
@@ -29,6 +31,8 @@ export function App() {
         <Route path="trips" element={<TripsPage />} />
         <Route path="maintenance" element={<ProtectedRoute roles={STAFF}><MaintenancePage /></ProtectedRoute>} />
         <Route path="expenses" element={<ExpensesPage />} />
+        <Route path="reports" element={<ProtectedRoute roles={STAFF}><ReportsPage /></ProtectedRoute>} />
+        <Route path="notifications" element={<NotificationsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
