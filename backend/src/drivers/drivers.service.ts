@@ -2,7 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { InjectModel } from '@nestjs/mongoose';
 import { FilterQuery, Model } from 'mongoose';
 import { CreateDriverDto, DriverQueryDto, UpdateDriverDto } from './dto/driver.dto';
-import { Driver, DriverDocument } from './driver.schema';
+import { Driver, DriverDocument, DriverStatus } from './driver.schema';
 
 @Injectable()
 export class DriversService {
@@ -16,6 +16,25 @@ export class DriversService {
       filter.$or = [{ fullName: rx }, { phone: rx }, { licenseNumber: rx }];
     }
     return this.driverModel.find(filter).sort({ fullName: 1 }).lean();
+  }
+
+  async countByStatus(): Promise<Record<DriverStatus, number>> {
+    const rows = await this.driverModel.aggregate<{ _id: DriverStatus; n: number }>([
+      { $group: { _id: '$status', n: { $sum: 1 } } },
+    ]);
+    const result = Object.fromEntries(Object.values(DriverStatus).map((s) => [s, 0])) as Record<DriverStatus, number>;
+    for (const r of rows) result[r._id] = r.n;
+    return result;
+  }
+
+  /** Водії, у яких посвідчення або медогляд спливає до вказаної дати. */
+  findWithExpiringDocuments(until: Date) {
+    return this.driverModel
+      .find({
+        status: { $ne: DriverStatus.Dismissed },
+        $or: [{ licenseExpiry: { $lte: until } }, { medicalCheckExpiry: { $lte: until } }],
+      })
+      .lean();
   }
 
   async findOne(id: string): Promise<DriverDocument> {

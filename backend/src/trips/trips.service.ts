@@ -44,6 +44,35 @@ export class TripsService {
       .lean();
   }
 
+  /** Статистика поїздок: активні, заплановані на найближчі дні, завершені з дати since. */
+  async stats(since: Date, driverId?: string) {
+    const base: FilterQuery<TripDocument> = driverId ? { driver: new Types.ObjectId(driverId) } : {};
+    const weekAhead = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const [active, upcoming, completed] = await Promise.all([
+      this.tripModel.countDocuments({ ...base, status: TripStatus.InProgress }),
+      this.tripModel.countDocuments({ ...base, status: TripStatus.Planned, departureAt: { $lte: weekAhead } }),
+      this.tripModel.aggregate<{ n: number; km: number }>([
+        { $match: { ...base, status: TripStatus.Completed, returnedAt: { $gte: since } } },
+        { $group: { _id: null, n: { $sum: 1 }, km: { $sum: '$distance' } } },
+      ]),
+    ]);
+    return { active, upcoming, completed: completed[0]?.n ?? 0, distance: completed[0]?.km ?? 0 };
+  }
+
+  /** Останні поїздки (для водія — лише власні). */
+  recent(limit: number, driverId?: string, statuses?: TripStatus[]) {
+    const filter: FilterQuery<TripDocument> = {};
+    if (driverId) filter.driver = driverId;
+    if (statuses) filter.status = { $in: statuses };
+    return this.tripModel
+      .find(filter)
+      .populate('vehicle', 'brand model plateNumber')
+      .populate('driver', 'fullName')
+      .sort({ departureAt: statuses?.includes(TripStatus.Planned) ? 1 : -1 })
+      .limit(limit)
+      .lean();
+  }
+
   async findOne(id: string, user?: AuthUser): Promise<TripDocument> {
     const trip = await this.tripModel.findById(id);
     if (!trip) throw new NotFoundException('Поїздку не знайдено');

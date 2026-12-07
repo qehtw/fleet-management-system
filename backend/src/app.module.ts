@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from './auth/auth.module';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { DriversModule } from './drivers/drivers.module';
 import { ExpensesModule } from './expenses/expenses.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
@@ -31,6 +32,7 @@ import { VehiclesModule } from './vehicles/vehicles.module';
     NotificationsModule,
     SettingsModule,
     ReportsModule,
+    DashboardModule,
   ],
 })
 export class AppModule {}

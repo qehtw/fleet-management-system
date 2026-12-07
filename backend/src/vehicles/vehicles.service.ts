@@ -38,6 +38,25 @@ export class VehiclesService {
     return { ...vehicle.toObject(), statusLabel: sm.label, allowedTransitions: sm.allowedTransitions() };
   }
 
+  async countByStatus(): Promise<Record<VehicleStatus, number> & { total: number }> {
+    const rows = await this.vehicleModel.aggregate<{ _id: VehicleStatus; n: number }>([
+      { $group: { _id: '$status', n: { $sum: 1 } } },
+    ]);
+    const result = Object.fromEntries(Object.values(VehicleStatus).map((s) => [s, 0])) as Record<VehicleStatus, number>;
+    for (const r of rows) result[r._id] = r.n;
+    return { ...result, total: rows.reduce((sum, r) => sum + r.n, 0) };
+  }
+
+  /** Авто, у яких страховка або техогляд спливає до вказаної дати. */
+  findWithExpiringDocuments(until: Date) {
+    return this.vehicleModel
+      .find({
+        status: { $ne: VehicleStatus.Decommissioned },
+        $or: [{ insuranceExpiry: { $lte: until } }, { inspectionExpiry: { $lte: until } }],
+      })
+      .lean();
+  }
+
   profiles() {
     return this.factory.profiles();
   }
