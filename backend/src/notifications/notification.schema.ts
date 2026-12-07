@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { Role } from '../common/roles.enum';
 
 export type NotificationDocument = HydratedDocument<Notification>;
@@ -50,10 +50,10 @@ export class Notification {
   roles: Role[];
 
   /** Персональні адресати (напр., водій, у якого спливає посвідчення). */
-  @Prop({ type: [Types.ObjectId], ref: 'User', default: [] })
+  @Prop({ type: [MongooseSchema.Types.ObjectId], ref: 'User', default: [] })
   users: Types.ObjectId[];
 
-  @Prop({ type: [Types.ObjectId], default: [] })
+  @Prop({ type: [MongooseSchema.Types.ObjectId], default: [] })
   readBy: Types.ObjectId[];
 
   /** Ключ для захисту від дублікатів при повторних перевірках. */

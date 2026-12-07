@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 
 export type MaintenanceRecordDocument = HydratedDocument<MaintenanceRecord>;
 
@@ -19,7 +19,7 @@ export enum MaintenanceStatus {
 
 @Schema({ timestamps: true, collection: 'maintenance' })
 export class MaintenanceRecord {
-  @Prop({ type: Types.ObjectId, ref: 'Vehicle', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Vehicle', required: true, index: true })
   vehicle: Types.ObjectId;
 
   @Prop({ type: String, enum: Object.values(MaintenanceKind), default: MaintenanceKind.Service })

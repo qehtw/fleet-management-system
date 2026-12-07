@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 import { Role } from '../common/roles.enum';
 
 export type UserDocument = HydratedDocument<User>;
@@ -19,7 +19,7 @@ export class User {
   role: Role;
 
   /** Для ролі «водій» — посилання на картку водія. */
-  @Prop({ type: Types.ObjectId, ref: 'Driver' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Driver' })
   driver?: Types.ObjectId;
 
   @Prop({ default: true })

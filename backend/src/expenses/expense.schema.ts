@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 
 export type ExpenseDocument = HydratedDocument<Expense>;
 
@@ -21,7 +21,7 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 
 @Schema({ timestamps: true })
 export class Expense {
-  @Prop({ type: Types.ObjectId, ref: 'Vehicle', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Vehicle', required: true, index: true })
   vehicle: Types.ObjectId;
 
   @Prop({ type: String, enum: Object.values(ExpenseCategory), required: true, index: true })
@@ -44,17 +44,17 @@ export class Expense {
   @Prop({ min: 0 })
   odometer?: number;
 
-  @Prop({ type: Types.ObjectId, ref: 'Driver' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Driver' })
   driver?: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Trip' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Trip' })
   trip?: Types.ObjectId;
 
   /** Якщо витрату створено автоматично після завершення ТО. */
-  @Prop({ type: Types.ObjectId, ref: 'MaintenanceRecord' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'MaintenanceRecord' })
   maintenanceRecord?: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
   createdBy?: Types.ObjectId;
 }
 

@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
+import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
 
 export type TripDocument = HydratedDocument<Trip>;
 
@@ -12,10 +12,10 @@ export enum TripStatus {
 
 @Schema({ timestamps: true })
 export class Trip {
-  @Prop({ type: Types.ObjectId, ref: 'Vehicle', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Vehicle', required: true, index: true })
   vehicle: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'Driver', required: true, index: true })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Driver', required: true, index: true })
   driver: Types.ObjectId;
 
   /** Запланований, а після старту — фактичний час виїзду. */
@@ -51,7 +51,7 @@ export class Trip {
   @Prop({ default: 0, min: 0 })
   distance: number;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
   createdBy?: Types.ObjectId;
 
   @Prop({ trim: true })
