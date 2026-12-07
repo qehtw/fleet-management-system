@@ -9,6 +9,8 @@ import {
   URGENCY_RANK,
 } from './maintenance-policy';
 
+const km = (value: number): string => value.toLocaleString('uk-UA');
+
 export class MileageBasedPolicy implements MaintenancePolicy {
   readonly type = MaintenancePolicyType.Mileage;
   readonly label = 'За пробігом';
@@ -18,7 +20,7 @@ export class MileageBasedPolicy implements MaintenancePolicy {
     const kmLeft = nextMileage - v.mileage;
     const urgency: MaintenanceUrgency = kmLeft <= 0 ? 'overdue' : kmLeft <= t.soonKm ? 'soon' : 'ok';
     const reason =
-      kmLeft <= 0 ? `ТО прострочено на ${Math.abs(kmLeft)} км` : `До ТО залишилось ${kmLeft} км (на ${nextMileage} км)`;
+      kmLeft <= 0 ? `ТО прострочено на ${km(Math.abs(kmLeft))} км` : `До ТО залишилось ${km(kmLeft)} км (на ${km(nextMileage)} км)`;
     return { policy: this.type, urgency, nextMileage, kmLeft, reason };
   }
 }
